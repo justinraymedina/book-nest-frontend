@@ -1,25 +1,38 @@
-import { Box, Button, TextField, Typography, Paper } from '@mui/material';
-import { Link, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
+import { TextField, Button, Typography, Box, Paper, Alert } from '@mui/material';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 export default function LoginPage() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const { login } = useAuth();
   const navigate = useNavigate();
-  const [form, setForm] = useState({ email: '', password: '' });
-  const handleLogin = () => {
-    if (form.email && form.password) {
-      localStorage.setItem('booknest_user', JSON.stringify({ email: form.email }));
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    try {
+      await login(email, password);
       navigate('/');
+    } catch (err) {
+      setError(err.response?.data?.message || 'Invalid credentials');
     }
   };
+
   return (
-    <Box sx={{ minHeight: '70vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <Paper sx={{ p: 4, width: '100%', maxWidth: 400, borderRadius: '16px', border: '1px solid #eee' }}>
-        <Typography variant="h5" sx={{ fontWeight: 800 }}>Welcome back</Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>Login to BookNest</Typography>
-        <TextField fullWidth label="Email" sx={{ mb: 2 }} value={form.email} onChange={e => setForm({...form, email: e.target.value})} />
-        <TextField fullWidth label="Password" type="password" sx={{ mb: 3 }} value={form.password} onChange={e => setForm({...form, password: e.target.value})} />
-        <Button fullWidth variant="contained" onClick={handleLogin} sx={{ background: '#111827', height: 44, borderRadius: '10px', textTransform: 'none' }}>Login</Button>
-        <Typography variant="body2" sx={{ mt: 2, textAlign: 'center' }}>No account? <Link to="/register" style={{ fontWeight: 700, color: '#111' }}>Register</Link></Typography>
+    <Box sx={{ maxWidth: 400, mx: 'auto', mt: 8 }}>
+      <Paper sx={{ p: 4, borderRadius: 3 }}>
+        <Typography variant="h5" fontWeight={800} gutterBottom>Login</Typography>
+        <Typography variant="body2" color="text.secondary" gutterBottom>Welcome back to BookNest</Typography>
+        {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+        <form onSubmit={handleSubmit}>
+          <TextField fullWidth label="Email" margin="normal" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <TextField fullWidth label="Password" type="password" margin="normal" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          <Button type="submit" fullWidth variant="contained" sx={{ mt: 3, height: 48, background: '#111', borderRadius: 2 }}>Login</Button>
+        </form>
+        <Typography sx={{ mt: 2, textAlign: 'center' }}>No account? <Link to="/register">Register</Link></Typography>
       </Paper>
     </Box>
   );

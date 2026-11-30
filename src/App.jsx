@@ -9,8 +9,11 @@ import NotFoundPage from './pages/NotFoundPage'
 import ProductFormDialog from './components/ProductFormDialog'
 import DeleteProductDialog from './components/DeleteProductDialog'
 import api from './api/axios'
+import { AuthProvider, useAuth } from './context/AuthContext'
+import { ProtectedRoute } from './components/ProtectedRoute'
 
-export default function App() {
+function AppContent() {
+  const { user } = useAuth()
   const [products, setProducts] = useState([])
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState(null)
@@ -31,8 +34,8 @@ export default function App() {
   }
 
   useEffect(() => {
-    fetchProducts()
-  }, [])
+    if (user) fetchProducts()
+  }, [user])
 
   useEffect(() => {
     if (location.pathname === '/add-product') {
@@ -41,24 +44,11 @@ export default function App() {
     }
   }, [location.pathname])
 
-  const handleAdd = () => {
-    setEditing(null)
-    setFormOpen(true)
-  }
-
-  const handleEdit = (p) => {
-    setEditing(p)
-    setFormOpen(true)
-  }
-
-  const handleDelete = (p) => {
-    setToDelete(p)
-    setDeleteOpen(true)
-  }
-
+  const handleAdd = () => { setEditing(null); setFormOpen(true) }
+  const handleEdit = (p) => { setEditing(p); setFormOpen(true) }
+  const handleDelete = (p) => { setToDelete(p); setDeleteOpen(true) }
   const handleCloseForm = () => {
-    setFormOpen(false)
-    setEditing(null)
+    setFormOpen(false); setEditing(null)
     if (location.pathname === '/add-product') navigate('/')
   }
 
@@ -71,16 +61,11 @@ export default function App() {
       category_id: Number(data.category_id || data.category || 1),
       image: data.image || data.image_url || 'https://picsum.photos/seed/book/400/300',
     }
-
     try {
-      if (editing) {
-        await api.put(`/products/${editing.id}`, payload)
-      } else {
-        await api.post('/products', payload)
-      }
+      if (editing) { await api.put(`/products/${editing.id}`, payload) }
+      else { await api.post('/products', payload) }
       await fetchProducts()
-      setFormOpen(false)
-      setEditing(null)
+      setFormOpen(false); setEditing(null)
       if (location.pathname === '/add-product') navigate('/')
     } catch (err) {
       console.error(err)
@@ -93,26 +78,30 @@ export default function App() {
     try {
       await api.delete(`/products/${toDelete.id}`)
       setProducts(prev => prev.filter(p => p.id !== toDelete.id))
-      setDeleteOpen(false)
-      setToDelete(null)
-    } catch (err) {
-      console.error(err)
-      alert('Delete failed')
-    }
+      setDeleteOpen(false); setToDelete(null)
+    } catch (err) { console.error(err); alert('Delete failed') }
   }
 
   return (
     <MainLayout>
       <Routes>
-        <Route path="/" element={<ProductListPage products={products} onAdd={handleAdd} onEdit={handleEdit} onDelete={handleDelete} />} />
-        <Route path="/add-product" element={<ProductListPage products={products} onAdd={handleAdd} onEdit={handleEdit} onDelete={handleDelete} />} />
-        <Route path="/products/:id" element={<ProductDetailsPage products={products} />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/" element={<ProtectedRoute><ProductListPage products={products} onAdd={handleAdd} onEdit={handleEdit} onDelete={handleDelete} /></ProtectedRoute>} />
+        <Route path="/add-product" element={<ProtectedRoute><ProductListPage products={products} onAdd={handleAdd} onEdit={handleEdit} onDelete={handleDelete} /></ProtectedRoute>} />
+        <Route path="/products/:id" element={<ProtectedRoute><ProductDetailsPage products={products} /></ProtectedRoute>} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
       <ProductFormDialog open={formOpen} onClose={handleCloseForm} onSave={handleSave} initialData={editing} />
       <DeleteProductDialog open={deleteOpen} onClose={() => setDeleteOpen(false)} onConfirm={handleConfirmDelete} product={toDelete} />
     </MainLayout>
+  )
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <AppContent />
+    </AuthProvider>
   )
 }

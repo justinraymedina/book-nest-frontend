@@ -1,10 +1,15 @@
 import { AppBar, Toolbar, Typography, Button, Box } from '@mui/material';
 import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 export default function Header() {
-  const user = JSON.parse(localStorage.getItem('booknest_user') || 'null');
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const logout = () => { localStorage.removeItem('booknest_user'); navigate('/login'); };
+
+  const handleLogout = async () => {
+    await logout();
+    navigate('/login');
+  };
 
   return (
     <AppBar position="sticky" elevation={0} sx={{ background: 'white', borderBottom: '1px solid #eee', color: '#111' }}>
@@ -17,7 +22,7 @@ export default function Header() {
           {user ? (
             <>
               <Typography sx={{ fontSize: '0.8rem', fontWeight: 600, mr: 1 }}>{user.email}</Typography>
-              <Button onClick={logout} variant="outlined" sx={{ textTransform: 'none', borderRadius: '8px', height: 36 }}>Logout</Button>
+              <Button onClick={handleLogout} variant="outlined" sx={{ textTransform: 'none', borderRadius: '8px', height: 36 }}>Logout</Button>
             </>
           ) : (
             <>
