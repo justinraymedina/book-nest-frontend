@@ -1,10 +1,38 @@
 @import "tailwindcss";
 
-body {
-  margin: 0;
-  background-color: #F6F7FB;
+body { 
+  margin: 0; 
+  background-color: #FAF7F2; 
 }
-.page-container {
-  max-width: 1200px;
-  margin: 0 auto;
+
+.page-container { 
+  max-width: 1200px; 
+  margin: 0 auto; 
+}
+
+* { 
+  box-sizing: border-box; 
+}
+
+body { 
+  margin: 0; 
+  font-family: 'Inter', system-ui, sans-serif; 
+  background: #FAF7F2; 
+}
+
+button { 
+  font-family: inherit; 
+  transition: all 0.2s; 
+}
+
+button:hover { 
+  transform: translateY(-1px); 
+}
+
+html, body, #root {
+  background: #FAF7F2 !important;
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  width: 100%;
 }

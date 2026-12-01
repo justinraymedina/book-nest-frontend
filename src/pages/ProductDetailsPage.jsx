@@ -27,15 +27,15 @@ export default function ProductDetailsPage() {
     return () => { active = false }
   }, [id])
 
-  if (loading) return <main style={{ padding: 20 }}>Loading...</main>
-  if (error || !product) return <main style={{ padding: 20 }}>{error || 'Product not found.'} <Link to="/">Back</Link></main>
+  if (loading) return <main style={{ padding: 20, background: '#FAF7F2', minHeight: '100vh' }}>Loading...</main>
+  if (error || !product) return <main style={{ padding: 20, background: '#FAF7F2', minHeight: '100vh' }}>{error || 'Product not found.'} <Link to="/">Back</Link></main>
 
   // FIX: category is object, price is string
   const categoryName = product?.category?.name || 'General'
   const price = Number(product?.price || 0)
 
   return (
-    <main style={{ padding: 20 }}>
+    <main style={{ padding: 20, background: '#FAF7F2', minHeight: '100vh' }}>
       <Link to="/">← Back</Link>
       <h1>{product?.name}</h1>
       <p>Category: {categoryName}</p>
